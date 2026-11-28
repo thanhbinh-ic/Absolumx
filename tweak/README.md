@@ -49,9 +49,9 @@ tự ẩn nút nổi; **chạm 3 ngón tay 3 lần** để hiện lại (giống
    `.github/workflows/build-dylib.yml` trong repo đó (đẩy trực tiếp vào
    `.github/workflows/` từng bị GitHub chặn 403 — huynh tự chuyển file bằng
    git trên Windows hoặc tạo file mới trên web GitHub).
-2. Tab Actions → Run workflow. Job `build` (macos-14) build dylib, job
-   `package-deb` (ubuntu-latest) đóng gói `.deb`.
-3. Tải artifact `AbsolumMod-dylib` (giữ 7 ngày) và `AbsolumMod-deb`.
+2. Tab Actions → Run workflow. Job `build` (macos-15) build dylib.
+3. Tải artifact `AbsolumMod-dylib` (giữ 7 ngày) — file zip chứa
+   `AbsolumMod.dylib`, giải ra dùng thẳng trong Esign.
 
 Build tay trên macOS: `bash tweak/build.sh` → `tweak/AbsolumMod.dylib`.
 Đóng gói .deb tay: `bash tweak/package-deb.sh` (cần `dpkg-deb`;
@@ -81,7 +81,7 @@ macOS: `brew install dpkg`).
 
 - `AbsolumMod.mm` — dylib chính (menu nổi + 5 tính năng + Mono probe + Dump Save)
 - `build.sh` — build dylib trên macOS (clang++, arm64 + arm64e)
-- `build-dylib.yml` — workflow GitHub Actions (build dylib + đóng gói .deb)
+- `build-dylib.yml` — workflow GitHub Actions (chỉ build dylib, không build .deb nữa)
 - `inject.sh` — tiêm dylib vào IPA gốc + ký lại (macOS)
 - `package-deb.sh` — đóng gói .deb từ dylib đã build
 - `debian/` — layout gói .deb (`DEBIAN/control`, `DEBIAN/postinst`,

@@ -1,9 +1,15 @@
-name: Build AbsolumMod dylib + deb
+name: Build AbsolumMod dylib
 
 # Chạy tay từ tab Actions. Runner macOS của GitHub có sẵn Xcode + iOS SDK,
 # nên build được dylib mà máy Linux của muội và máy Windows của huynh
-# đều không build được. Job thứ hai chạy trên Ubuntu để đóng gói .deb
-# bằng dpkg-deb (macOS không có sẵn dpkg-deb).
+# đều không build được. Workflow chỉ build + đăng artifact `AbsolumMod-dylib`
+# (giữ 7 ngày) để huynh tải về tiêm vào IPA bằng Esign / inject.sh.
+#
+# Không build .deb nữa (28/11/2026, theo yêu cầu của huynh): file .deb
+# trước đây chứa data.tar.zst mà Esign không đọc được; huynh dùng dylib
+# trực tiếp nên bỏ luôn job đóng gói. Script `package-deb.sh` vẫn giữ
+# trong tweak/ để đóng gói .deb tay khi cần (máy jailbreak) — đã sửa ép
+# -Zgzip để .deb chứa data.tar.gz cho Esign đọc được.
 #
 # Lưu ý (rút từ vụ DSSlasherMod): file workflow này phải nằm ở
 # .github/workflows/build-dylib.yml trong repo thì tab Actions mới thấy.
@@ -37,24 +43,4 @@ jobs:
         with:
           name: AbsolumMod-dylib
           path: tweak/AbsolumMod.dylib
-          retention-days: 7
-
-  package-deb:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - name: Download dylib
-        uses: actions/download-artifact@v4
-        with:
-          name: AbsolumMod-dylib
-          path: tweak/
-      - name: Build .deb
-        run: bash tweak/package-deb.sh
-      - name: Upload .deb
-        uses: actions/upload-artifact@v4
-        with:
-          name: AbsolumMod-deb
-          path: tweak/com.thanhbinh.absolummod_1.0.0_iphoneos-arm.deb
           retention-days: 7
