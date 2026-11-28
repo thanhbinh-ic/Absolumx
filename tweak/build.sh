@@ -9,7 +9,7 @@ SDK=$(xcrun --sdk iphoneos --show-sdk-path)
 # Phải dùng clang++ chứ không phải clang: file .mm biên dịch thành
 # Objective-C++, lúc link cần runtime C++ (__gxx_personality_v0).
 # Dùng clang thì biên dịch xong vẫn gãy ở bước link đúng lỗi này.
-clang++ -arch arm64 -arch arm64e \
+clang++ -std=gnu++17 -arch arm64 -arch arm64e \
   -isysroot "$SDK" \
   -miphoneos-version-min=15.0 \
   -dynamiclib -fobjc-arc \
