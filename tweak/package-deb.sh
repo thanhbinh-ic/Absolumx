@@ -45,12 +45,15 @@ EOF
 # dpkg-deb yêu cầu thư mục DEBIAN có quyền 0755-0775 (thư mục làm việc
 # trên máy muội mặc định 0770 nên phải chmod lại, nếu không sẽ lỗi
 # "control directory has bad permissions").
+# 28/11/2026: dpkg-deb trên Ubuntu 24.04 mặc định nén bằng zstd nên .deb
+# chứa data.tar.zst — Esign không nhận (báo "Không tìm thấy data.tar.*").
+# Ép -Zgzip để .deb chứa data.tar.gz, Esign đọc được.
 chmod 755 deb-build/DEBIAN
 chmod 644 deb-build/DEBIAN/control
 chmod 755 deb-build/DEBIAN/postinst
 DEB="com.thanhbinh.absolummod_1.0.0_iphoneos-arm.deb"
 rm -f "$DEB"
-dpkg-deb --build deb-build "$DEB"
+dpkg-deb -Zgzip --build deb-build "$DEB"
 echo "OK: $DEB"
 dpkg-deb --info "$DEB"
 dpkg-deb --contents "$DEB"
