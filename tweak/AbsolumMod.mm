@@ -49,18 +49,18 @@
 #import <Foundation/Foundation.h>
 #import <mach/mach.h>
 #import <mach/vm_map.h>
-#import <mach/mach_vm.h>
-// mach_vm_region nằm trong mach_vm.h trên macOS, nhưng một số SDK iOS
-// không khai báo nó trong header public dù symbol vẫn có trong libSystem.
-// Khai báo lại đúng prototype MIG để build được trên mọi SDK (khai báo
-// trùng khớp với header thì C cho phép, không xung đột).
-extern kern_return_t mach_vm_region(vm_map_t target_task,
-                                    mach_vm_address_t *address,
-                                    mach_vm_size_t *size,
-                                    vm_region_flavor_t flavor,
-                                    vm_region_info_t info,
-                                    mach_msg_type_number_t *infoCnt,
-                                    mach_port_t *object_name);
+// iOS SDK KHÔNG có mach_vm_region trong header public: <mach/mach_vm.h>
+// trên iOS chỉ chứa `#error mach_vm.h unsupported.` nên KHÔNG được include.
+// Symbol vẫn có trong libSystem, khai báo tay đúng prototype MIG.
+// File là .mm (ObjC++) nên phải bọc extern "C", không thì tên hàm bị
+// mangle kiểu C++ và link sẽ không tìm thấy symbol.
+extern "C" kern_return_t mach_vm_region(vm_map_t target_task,
+                                        mach_vm_address_t *address,
+                                        mach_vm_size_t *size,
+                                        vm_region_flavor_t flavor,
+                                        vm_region_info_t info,
+                                        mach_msg_type_number_t *infoCnt,
+                                        mach_port_t *object_name);
 #import <mach-o/dyld.h>
 #import <mach-o/getsect.h>
 #import <mach-o/loader.h>
@@ -193,8 +193,11 @@ static void AMScanRegion(vm_address_t base, vm_size_t size,
 // Quét toàn bộ heap (vùng private, đọc được, không thực thi, ngoài binary).
 static int AMScanAll(void) {
     vm_address_t addrs[8]; int count = 0;
-    vm_address_t addr = 0;
-    vm_size_t size = 0;
+    // mach_vm_region nhận mach_vm_address_t*/mach_vm_size_t* (unsigned long
+    // long*); dùng vm_address_t (unsigned long*) sẽ lỗi "no matching
+    // function" dù cùng 64-bit, vì C++ không chuyển đổi giữa 2 kiểu con trỏ.
+    mach_vm_address_t addr = 0;
+    mach_vm_size_t size = 0;
     uint32_t depth = 0;
     while (1) {
         vm_region_basic_info_64 info;
