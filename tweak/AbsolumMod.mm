@@ -48,6 +48,7 @@
 #import <UIKit/UIKit.h>
 #import <Foundation/Foundation.h>
 #import <mach/mach.h>
+#import <mach/vm_map.h>
 #import <mach-o/dyld.h>
 #import <mach-o/getsect.h>
 #import <mach-o/loader.h>
@@ -196,7 +197,9 @@ static int AMScanAll(void) {
         // loại vùng thuộc chính binary (code + data) — object game nằm ở heap
         BOOL inImage = (addr >= gTextLo && addr < gTextHi) ||
                        (addr >= gDataLo && addr < gDataHi);
-        if (readable && !executable && !inImage && info.share_mode == SM_PRIVATE &&
+        // vm_region_basic_info_64 không có field share_mode (chỉ có
+        // `shared` boolean); vùng heap cần quét là vùng private.
+        if (readable && !executable && !inImage && !info.shared &&
             size > 0 && size <= (512ULL << 20)) {
             vm_address_t found[8]; int n = 0;
             AMScanRegion(addr, size, 100, 100, gLastDmg, gLastRecv, found, &n);
