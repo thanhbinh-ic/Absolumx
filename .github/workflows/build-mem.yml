@@ -1,0 +1,20 @@
+name: Build AbsolumMem dylib
+
+# Dat file nay o .github/workflows/build-mem.yml, roi Actions -> Run workflow.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dylib
+        run: bash tweak/memscan/build.sh
+      - name: Upload dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: AbsolumMem-dylib
+          path: tweak/memscan/AbsolumMem.dylib
+          retention-days: 7
