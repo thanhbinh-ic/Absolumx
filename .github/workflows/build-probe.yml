@@ -1,0 +1,21 @@
+name: Build AbsolumProbe dylib
+
+# Dat file nay o .github/workflows/build-probe.yml trong repo, roi vao tab Actions -> Run workflow.
+# macos-14 da bi GitHub khai tu (02/11/2026) nen dung macos-15.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dylib
+        run: bash tweak/probe/build.sh
+      - name: Upload dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: AbsolumProbe-dylib
+          path: tweak/probe/AbsolumProbe.dylib
+          retention-days: 7
