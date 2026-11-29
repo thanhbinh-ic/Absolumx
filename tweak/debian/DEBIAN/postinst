@@ -1,8 +1,0 @@
-#!/bin/sh
-# Sau khi cài .deb: báo cho SpringBoard / uicache biết (máy jailbreak).
-# Dylib chỉ nạp khi mở lại game Absolum.
-if command -v uicache >/dev/null 2>&1; then
-  uicache -p /Applications/Absolum.app 2>/dev/null || true
-fi
-echo "AbsolumMod da cai. Mo lai game Absolum, nut ⚔️ noi la tweak da load."
-exit 0
